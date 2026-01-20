@@ -1,0 +1,31 @@
+{
+    "name": "dron-fly-labs",
+    "private": true,
+    "version": "0.0.0",
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "tsc && vite build",
+        "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
+        "preview": "vite preview"
+    },
+    "dependencies": {
+        "autoprefixer": "^10.4.23",
+        "cesium": "^1.137.0",
+        "clsx": "^2.1.1",
+        "lucide-react": "^0.562.0",
+        "postcss": "^8.5.6",
+        "resium": "^1.19.2",
+        "tailwind-merge": "^3.4.0",
+        "tailwindcss": "^4.1.18",
+        "vite-plugin-cesium": "^1.2.23"
+    },
+    "devDependencies": {
+        "@tailwindcss/postcss": "^4.1.18",
+        "@types/react": "^19.2.8",
+        "@types/react-dom": "^19.2.3",
+        "@vitejs/plugin-react": "^4.7.0",
+        "typescript": "^5.9.3",
+        "vite": "^6.4.1"
+    }
+}
