@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import * as Cesium from 'cesium';
 import { Viewer, Entity, PolylineGraphics, CylinderGraphics, BillboardGraphics, Scene, ImageryLayer } from 'resium';
-import { Plane, Camera as CameraIcon, Play, Settings, ChevronRight, Activity, Info, RefreshCw, Square, Search, AlertTriangle, Lock, Unlock, Database, Battery, Layers, Maximize } from 'lucide-react';
+import { Plane, Camera as CameraIcon, Play, Settings, ChevronRight, Activity, Info, RefreshCw, Square, Search, AlertTriangle, Lock, Unlock, Database, Battery, Layers, Maximize, Upload } from 'lucide-react';
 import clsx from 'clsx';
+import shp from 'shpjs';
 
 // --- Cesium Configuration ---
 // IMPORTANTE: Inserta tu Token de Cesium Ion en un archivo .env como VITE_CESIUM_ION_TOKEN
@@ -92,10 +93,11 @@ interface ControlPanelProps {
     is3D: boolean;
     onToggleView: () => void;
     flightTime: number;
+    onFileUpload: (file: File) => void;
 }
 
 function ControlPanel({
-    camera, setCamera, mission, setMission, onSimulate, onStop, isSimulating, crashed, onSearch, locationLocked, onToggleLock, is3D, onToggleView, flightTime
+    camera, setCamera, mission, setMission, onSimulate, onStop, isSimulating, crashed, onSearch, locationLocked, onToggleLock, is3D, onToggleView, flightTime, onFileUpload
 }: ControlPanelProps) {
     const [searchQuery, setSearchQuery] = useState('');
 
@@ -113,7 +115,7 @@ function ControlPanel({
 
     return (
         <div className="absolute left-6 top-6 bottom-6 w-96 flex flex-col z-10 pointer-events-none">
-            <div className="glass-panel-heavy rounded-2xl p-6 mb-4 pointer-events-auto">
+            <div className="glass-panel-heavy rounded-2xl p-4 mb-3 pointer-events-auto">
                 <div className="flex items-center gap-3 mb-4">
                     <div className="p-2 bg-cyan-500/10 rounded-lg border border-cyan-500/20">
                         <Plane className="w-6 h-6 text-cyan-400" />
@@ -172,8 +174,8 @@ function ControlPanel({
             </div>
 
             <div className="glass-panel rounded-2xl flex-1 overflow-y-auto pointer-events-auto custom-scrollbar">
-                <div className="p-6 space-y-8">
-                    <div className="space-y-4">
+                <div className="p-4 space-y-4">
+                    <div className="space-y-3">
                         <div className="flex items-center gap-2 pb-2 tech-border-b">
                             <CameraIcon className="w-4 h-4 text-cyan-400" />
                             <h2 className="text-sm font-bold uppercase tracking-wider text-cyan-100">Configuración de Sensor</h2>
@@ -203,17 +205,18 @@ function ControlPanel({
                         </div>
                     </div>
 
-                    <div className="space-y-6">
+                    <div className="space-y-4">
                         <div className="flex items-center gap-2 pb-2 tech-border-b">
                             <Settings className="w-4 h-4 text-cyan-400" />
                             <h2 className="text-sm font-bold uppercase tracking-wider text-cyan-100">Misión y Terreno</h2>
                         </div>
 
-                        <div className="space-y-6">
+                        <div className="space-y-4">
                             {[
                                 { label: 'Altitud', val: mission.altitude, set: (v: number) => setMission({ ...mission, altitude: v }), min: 30, max: 250, unit: 'm' },
                                 { label: 'Ancho Área', val: mission.areaWidth, set: (v: number) => setMission({ ...mission, areaWidth: v }), min: 50, max: 2000, unit: 'm' },
                                 { label: 'Largo Área', val: mission.areaHeight, set: (v: number) => setMission({ ...mission, areaHeight: v }), min: 50, max: 2000, unit: 'm' },
+                                { label: 'Ángulo', val: mission.gridAngle, set: (v: number) => setMission({ ...mission, gridAngle: v }), min: 0, max: 360, unit: '°' },
                                 { label: 'Traslape Frontal', val: mission.frontOverlap, set: (v: number) => setMission({ ...mission, frontOverlap: v }), min: 20, max: 90, unit: '%' },
                                 { label: 'Traslape Lateral', val: mission.sideOverlap, set: (v: number) => setMission({ ...mission, sideOverlap: v }), min: 20, max: 90, unit: '%' },
                             ].map((input) => (
@@ -223,7 +226,7 @@ function ControlPanel({
                                         <span className="font-mono text-cyan-300 bg-cyan-950/30 px-2 rounded">{input.val}{input.unit}</span>
                                     </div>
                                     <input
-                                        type="range" min={input.min} max={input.max} step="10"
+                                        type="range" min={input.min} max={input.max} step={input.label === 'Ángulo' ? "5" : "10"}
                                         value={input.val}
                                         onChange={(e) => input.set(Number(e.target.value))}
                                         className="scifi-input-range"
@@ -231,11 +234,22 @@ function ControlPanel({
                                     />
                                 </div>
                             ))}
+
+                            <div className="pt-2 border-t border-white/10">
+                                <label className="flex items-center justify-center gap-2 w-full p-2 bg-slate-900 hover:bg-slate-800 border border-slate-700 border-dashed rounded-lg cursor-pointer transition-colors group">
+                                    <Upload className="w-4 h-4 text-slate-400 group-hover:text-cyan-400 transition-colors" />
+                                    <span className="text-xs text-slate-400 group-hover:text-cyan-300 transition-colors">Cargar KMZ / SHP</span>
+                                    <input type="file" className="hidden" accept=".kml,.kmz,.shp,.zip" onChange={(e) => {
+                                        const file = e.target.files?.[0];
+                                        if (file) onFileUpload(file);
+                                    }} />
+                                </label>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <div className="p-6 pt-0 space-y-3">
+                <div className="p-4 pt-0 space-y-3">
                     {isMissionTooLong && (
                         <div className="bg-red-500/10 border border-red-500/30 p-3 rounded-xl flex items-start gap-2 animate-pulse">
                             <AlertTriangle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
@@ -419,13 +433,37 @@ interface MapViewerProps {
     pulse: boolean;
     photoPoints?: Cesium.Cartesian3[];
     onCameraChange?: (center: Cesium.Cartesian3) => void;
+    dataSources: Cesium.DataSource[];
 }
 
 function MapViewer({
-    mission, camera, gridWaypoints, rthPoint, dronePosition, footprint, crashed, locationLocked, is3D, pulse, photoPoints = [], onCameraChange
+    mission, camera, gridWaypoints, rthPoint, dronePosition, footprint, crashed, locationLocked, is3D, pulse, photoPoints = [], onCameraChange, dataSources
 }: MapViewerProps) {
     const viewerRef = useRef<Cesium.Viewer | null>(null);
     const [terrain, setTerrain] = useState<Cesium.TerrainProvider | undefined>(undefined);
+
+    useEffect(() => {
+        if (viewerRef.current) {
+            const viewer = viewerRef.current;
+
+            // Remove old data sources
+            viewer.dataSources.removeAll();
+
+            // Add new ones
+            dataSources.forEach(ds => {
+                viewer.dataSources.add(ds);
+            });
+
+            // Fly to the last one if it exists
+            if (dataSources.length > 0) {
+                const lastDs = dataSources[dataSources.length - 1];
+                viewer.flyTo(lastDs, {
+                    duration: 3,
+                    offset: new Cesium.HeadingPitchRange(0, Cesium.Math.toRadians(-45), 3000)
+                });
+            }
+        }
+    }, [dataSources]);
 
     useEffect(() => {
         const loadTerrain = async () => {
@@ -586,6 +624,7 @@ function MapViewer({
 // --- Main App Component ---
 
 function App() {
+    const [dataSources, setDataSources] = useState<Cesium.DataSource[]>([]);
     const [camera, setCamera] = useState<Camera>(CAMERAS[0]);
     const [mission, setMission] = useState<MissionParams>({
         altitude: 100, frontOverlap: 80, sideOverlap: 70, speed: 10, gridAngle: 0, areaWidth: 600, areaHeight: 400
@@ -660,7 +699,13 @@ function App() {
                 const x = isEve
                     ? xStart + (xEnd - xStart) * (j / segments)
                     : xEnd - (xEnd - xStart) * (j / segments);
-                lines.push(new Cesium.Cartesian3(x, y, mission.altitude));
+
+                // Rotación 2D
+                const angleRad = Cesium.Math.toRadians(mission.gridAngle);
+                const xRot = x * Math.cos(angleRad) - y * Math.sin(angleRad);
+                const yRot = x * Math.sin(angleRad) + y * Math.cos(angleRad);
+
+                lines.push(new Cesium.Cartesian3(xRot, yRot, mission.altitude));
             }
         }
 
@@ -821,6 +866,31 @@ function App() {
         } catch (e) { console.error(e); }
     };
 
+    const handleFileUpload = async (file: File) => {
+        const name = file.name.toLowerCase();
+        try {
+            if (name.endsWith('.kml') || name.endsWith('.kmz')) {
+                const ds = await Cesium.KmlDataSource.load(file, {
+                    camera: Cesium.Viewer.prototype.camera,
+                    canvas: Cesium.Viewer.prototype.canvas
+                });
+                setDataSources(prev => [...prev, ds]);
+            } else if (name.endsWith('.zip') || name.endsWith('.shp')) {
+                const buffer = await file.arrayBuffer();
+                const geojson = await shp(buffer);
+                const ds = await Cesium.GeoJsonDataSource.load(geojson, {
+                    stroke: Cesium.Color.HOTPINK,
+                    fill: Cesium.Color.HOTPINK.withAlpha(0.3),
+                    strokeWidth: 3
+                });
+                setDataSources(prev => [...prev, ds]);
+            }
+        } catch (error) {
+            console.error("Error al cargar archivo:", error);
+            alert("Error cargando el archivo. Asegúrate de que es un formato válido (KMZ, KML, o ZIP con Shapefile).");
+        }
+    };
+
     useEffect(() => () => { if (requestRef.current) cancelAnimationFrame(requestRef.current); }, []);
 
     return (
@@ -828,6 +898,7 @@ function App() {
             <div className="absolute inset-0 z-0">
                 <MapViewer
                     mission={{ ...mission, imageryProvider }} camera={camera}
+                    dataSources={dataSources}
                     gridWaypoints={gridOnlyPath}
                     rthPoint={fullPath.length > 0 ? fullPath[0] : null}
                     dronePosition={(isSimulating || crashed) ? (dronePos || (fullPath.length > 0 ? fullPath[0] : null)) : null}
@@ -846,6 +917,7 @@ function App() {
                 onToggleLock={() => setLocationLocked(!locationLocked)}
                 is3D={is3D} onToggleView={() => setIs3D(!is3D)}
                 flightTime={metrics.flightTime}
+                onFileUpload={handleFileUpload}
             />
 
             {/* Aesthetic Map Picker (v4.7) - Recreating original style in bottom-left */}

@@ -10,12 +10,14 @@
         "preview": "vite preview"
     },
     "dependencies": {
+        "@types/shpjs": "^3.4.7",
         "autoprefixer": "^10.4.23",
         "cesium": "^1.137.0",
         "clsx": "^2.1.1",
         "lucide-react": "^0.562.0",
         "postcss": "^8.5.6",
         "resium": "^1.19.2",
+        "shpjs": "^6.2.0",
         "tailwind-merge": "^3.4.0",
         "tailwindcss": "^4.1.18",
         "vite-plugin-cesium": "^1.2.23"
