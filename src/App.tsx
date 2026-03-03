@@ -2278,7 +2278,7 @@ function App() {
 
 
             {/* Aesthetic Map Picker (v4.7) - Recreating original style in bottom-left */}
-            <div className="absolute left-[410px] bottom-6 z-20 pointer-events-none">
+            <div className="absolute right-6 bottom-6 z-20 pointer-events-none">
                 <div className="relative">
                     <button
                         onClick={() => setMapMenuOpen(!mapMenuOpen)}
@@ -2292,7 +2292,7 @@ function App() {
                     </button>
 
                     {mapMenuOpen && (
-                        <div className="absolute bottom-full left-0 mb-4 bg-slate-950/95 border border-slate-700/50 rounded-2xl p-4 shadow-3xl backdrop-blur-2xl pointer-events-auto w-[480px] animate-in fade-in slide-in-from-bottom-4 duration-300">
+                        <div className="absolute bottom-full right-0 mb-4 bg-slate-950/95 border border-slate-700/50 rounded-2xl p-4 shadow-3xl backdrop-blur-2xl pointer-events-auto w-[480px] animate-in fade-in slide-in-from-bottom-4 duration-300">
                             <div className="flex items-center justify-between mb-4 border-b border-white/5 pb-2">
                                 <h3 className="text-[10px] font-bold uppercase tracking-widest text-cyan-400">Seleccionar Mapa Base</h3>
                                 <div className="flex items-center gap-2 text-[8px] text-slate-500 uppercase font-bold">
