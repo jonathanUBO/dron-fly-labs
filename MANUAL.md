@@ -39,3 +39,4 @@ Durante el vuelo, observa el HUD (pantalla derecha):
 
 ---
 *DronFlyLabs - Herramienta de Planificación Aérea Profesional*
+<!-- Sync: 2026-03-03 -->

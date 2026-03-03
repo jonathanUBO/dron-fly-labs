@@ -77,4 +77,4 @@ Para que otros profesores revisen tu código:
 ## 📄 Licencia
 
 MIT License. Desarrollado por Jonathan Ruiz Apablaza.
-<!-- Vercel Trigger: 2026-01-30 -->
+<!-- Vercel Trigger: 2026-03-03 -->
